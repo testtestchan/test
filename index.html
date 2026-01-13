@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>謙譲語 正しい？間違ってる？ゲーム</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      background-color: #cceeff;
+      padding: 1em;
+    }
+    .chat-container {
+      max-width: 500px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      padding: 1em;
+    }
+    .message {
+      padding: 0.8em;
+      border-radius: 20px;
+      margin: 0.5em 0;
+      max-width: 80%;
+      word-wrap: break-word;
+    }
+    .bot {
+      background: #d7f5c9;
+      text-align: left;
+    }
+    .user {
+      background: #d7f5c9;
+      text-align: right;
+      margin-left: auto;
+    }
+    .button-container {
+      display: flex;
+      justify-content: space-around;
+      margin-top: 1em;
+    }
+    button {
+      padding: 0.5em 1em;
+      border: none;
+      border-radius: 20px;
+      cursor: pointer;
+      background-color: #6fcf97;
+      color: white;
+      font-weight: bold;
+    }
+    .correct {
+      color: green;
+      font-weight: bold;
+    }
+    .incorrect {
+      color: red;
+      font-weight: bold;
+    }
+    .summary {
+      background: #f5f5f5;
+      border-radius: 10px;
+      padding: 1em;
+      margin-top: 1.5em;
+    }
+  </style>
+</head>
+<body>
+  <div class="chat-container">
+    <div id="chat">
+      <div class="message bot">こんにちは！謙譲語クイズゲームへようこそ🎉<br>これから10問、正しいか間違っているかを選んでください！</div>
+      <div class="button-container">
+        <button onclick="startQuiz()">▶ スタート</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      { q: "（来客に）部長がそのように言っておりました。", correct: false, note: "→ 『申しておりました』が適切" },
+      { q: "それについては知っております。", correct: false, note: "→ 『存じ上げております』が適切" },
+      { q: "本日は何人で予約していますか？", correct: false, note: "→ 『何名様でご予約いただいておりますでしょうか？』が適切" },
+      { q: "トイレはあっちです。", correct: false, note: "→ 『お化粧室はあちらでございます』が適切" },
+      { q: "お忘れ物のないよう、どうぞお気をつけくださいませ。", correct: true, note: "→ 適切な謙譲語表現です" },
+      { q: "お名刺を１枚お出しください。", correct: false, note: "→ 『お名刺を１枚頂戴できますでしょうか』が適切" },
+      { q: "時間なので退出してください。", correct: false, note: "→ 『お時間でございますので、ご退室をお願いいたします』が適切" },
+      { q: "申し訳ございません。私では分かりかねます。担当者に確認しますので少々お待ちください。", correct: true, note: "→ 適切な謙譲語表現です" },
+      { q: "こちら本日の資料でございます。ご覧ください。", correct: true, note: "→ 適切な謙譲語表現です" },
+      { q: "係の者が来ます。少々お待ちください。", correct: false, note: "→ 『係の者が参ります』が適切" }
+    ];
+
+    let current = 0;
+    let answers = [];
+
+    function startQuiz() {
+      current = 0;
+      answers = [];
+      document.getElementById('chat').innerHTML = '';
+      showQuestion();
+    }
+
+    function showQuestion() {
+      const chat = document.getElementById('chat');
+      const q = questions[current];
+      chat.innerHTML += `<div class='message bot'>問${current + 1}：${q.q}</div>`;
+      chat.innerHTML += `
+        <div class='button-container'>
+          <button onclick='checkAnswer(true)'>〇 正しい</button>
+          <button onclick='checkAnswer(false)'>× 間違っている</button>
+        </div>
+      `;
+    }
+
+    function checkAnswer(answer) {
+      const q = questions[current];
+      const chat = document.getElementById('chat');
+      const isCorrect = answer === q.correct;
+
+      answers.push({ q: q.q, answer, isCorrect, note: q.note });
+
+      chat.innerHTML += `<div class='message user'>${answer ? '〇 正しい' : '× 間違っている'}</div>`;
+      chat.innerHTML += `<div class='message bot ${isCorrect ? "correct" : "incorrect"}'>${isCorrect ? "正解！" : "不正解"}<br>${q.note}</div>`;
+
+      current++;
+      if (current < questions.length) {
+        setTimeout(() => {
+          showQuestion();
+        }, 1200);
+      } else {
+        setTimeout(() => {
+          showSummary();
+        }, 1500);
+      }
+    }
+
+    function showSummary() {
+      const chat = document.getElementById('chat');
+      chat.innerHTML += `<div class='message bot'>🎉 全問終了！お疲れさまでした！</div>`;
+      let correctCount = answers.filter(a => a.isCorrect).length;
+      chat.innerHTML += `<div class='summary'><strong>あなたのスコア：</strong> ${correctCount} / ${questions.length}</div>`;
+
+      chat.innerHTML += `<div class='summary'><strong>回答一覧：</strong><ul>`;
+      answers.forEach((a, i) => {
+        chat.innerHTML += `<li>問${i + 1}：${a.q}<br><span class='${a.isCorrect ? "correct" : "incorrect"}'>${a.isCorrect ? "正解" : "不正解"}</span> - ${a.note}</li>`;
+      });
+      chat.innerHTML += `</ul></div>`;
+    }
+  </script>
+</body>
+</html>
